@@ -41,7 +41,7 @@ export function Shell({ repo, user, onSignOut, getDriveToken, classify, extractB
 
   const topbar = (
     <div class="topbar">
-      {backTo !== null ? <button onClick={() => go(backTo)}>← Back</button> : <strong>Script Reader</strong>}
+      {backTo !== null ? <button onClick={() => go(backTo)}>← Back</button> : <span class="brand"><img src={`${import.meta.env.BASE_URL}upfilm-logo.png`} alt="UpFilm" /><strong>Script Reader</strong></span>}
       <SyncBadge repo={repo} />
       <button onClick={onSignOut}>Sign out</button>
     </div>
