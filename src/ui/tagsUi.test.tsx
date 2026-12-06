@@ -27,7 +27,7 @@ describe('shot tag icon on each card', () => {
     const r = setup();
     expect(r.tagBtn(0).getAttribute('aria-label')).toBe('Shot tag: none');
     expect(r.tagBtn(1).getAttribute('aria-label')).toBe('Shot tag: Close-up');
-    expect(r.tagBtn(1).querySelector('svg[data-icon="closeup"]')).toBeTruthy();
+    expect(r.tagBtn(1).querySelector('svg')).toBeNull(); // shot sizes are a coloured letter, no box
     expect(r.tagBtn(0).querySelector('svg[data-icon="none"]')).toBeTruthy();
     expect(r.tagBtn(1).textContent?.trim()).toBe('C');
     expect(r.tagBtn(0).textContent?.trim()).toBe('');

@@ -90,7 +90,7 @@ export function SectionView({ section, number, ctl, over, highlight, onToggleDon
             aria-label={`Shot tag: ${section.tag ? TAG_INFO[section.tag].label : 'none'}`}
             title={section.tag ? TAG_INFO[section.tag].label : 'Shot tag'}
             onClick={() => onCycleTag(section.id)}
-          ><span class="tag-letter" aria-hidden="true">{section.tag ? TAG_INFO[section.tag].label[0] : ''}</span><TagIcon tag={section.tag} /></button>
+          ><span class="tag-letter" aria-hidden="true">{section.tag ? TAG_INFO[section.tag].label[0] : ''}</span>{(!section.tag || section.tag === 'voiceover') && <TagIcon tag={section.tag} />}</button>
           </div>
           {!editing && ctl.onToggleSplitMode && <button class={`split-mode-btn${splitting ? ' on' : ''}`} aria-label={splitting ? 'Done splitting' : 'Split card'} aria-pressed={splitting} onClick={() => ctl.onToggleSplitMode!(section.id)}>{splitting ? 'Done' : '✂'}</button>}
           {!editing && onDelete && <button class="del-card" aria-label="Delete card" onClick={() => onDelete(section.id)}><TrashIcon /></button>}
