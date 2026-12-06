@@ -38,6 +38,17 @@ describe('lists', () => {
     expect(await findByText('Acme')).toBeTruthy();
   });
 
+  test('the list heading counts documents and, separately, all their videos', async () => {
+    const w = await world();
+    await w.colleague.addScript(w.c1, 'One.docx', [{ title: 'A', paragraphs: ['a'] }, { title: 'B', paragraphs: ['b'] }]);
+    await w.colleague.addScript(w.c1, 'Two.docx', [{ title: 'C', paragraphs: ['c'] }]);
+    const r = render(<App auth={auth(anna)} makeRepo={w.makeRepo} />);
+    fireEvent.click(await r.findByText('Acme'));
+    await r.findByText('One.docx');
+    const items = Array.from(r.container.querySelectorAll('.label-item')).map((e) => e.textContent);
+    expect(items).toEqual(['Documents 2', 'Videos 3']);
+  });
+
   test('empty client shows the add hint', async () => {
     const w = await world();
     const { findByText } = render(<App auth={auth(anna)} makeRepo={w.makeRepo} />);

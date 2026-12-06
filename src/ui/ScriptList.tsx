@@ -37,11 +37,17 @@ export function ScriptList({ repo, clientId, go, onError, isAdmin, getDriveToken
   };
 
   const visible = scripts.filter((s) => !deleting[s.id]);
+  const totalVideos = visible.reduce((n, s) => n + s.videoCount, 0);
   return (
     <>
       <AddScript
         repo={repo} clientId={clientId} getDriveToken={getDriveToken} classify={classify} extractBroll={extractBroll}
-        heading={visible.length > 0 ? <h2 class="label">Scripts <span class="count">{visible.length}</span></h2> : undefined}
+        heading={visible.length > 0 ? (
+          <h2 class="label">
+            <span class="label-item">Documents <span class="count">{visible.length}</span></span>
+            <span class="label-item">Videos <span class="count">{totalVideos}</span></span>
+          </h2>
+        ) : undefined}
       />
       {Object.values(deleting).map((name) => <p class="status" key={name}>{`Deleting ${name}…`}</p>)}
       {failed && <p class="status inline-msg" role="status">{failed}</p>}
