@@ -1,3 +1,4 @@
+import '@fontsource-variable/rubik/index.css';
 import './ui/styles.css';
 import { render } from 'preact';
 import { App } from './ui/App';

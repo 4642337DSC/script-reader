@@ -20,9 +20,15 @@ export function VideoList({ repo, clientId, scriptId, go, onError }: Props) {
     const r = mergeVideoIntoPrevious(doc, videoId);
     if (r) void repo.saveScript(clientId, scriptId, data, r.doc);
   };
+  const totalCards = doc.videos.reduce((n, v) => n + v.sections.length, 0);
+  const totalDone = doc.videos.reduce((n, v) => n + v.sections.filter((s) => s.done).length, 0);
   return (
     <>
-      <h2>{doc.name}</h2>
+      <div class="page-head">
+        <h2>{doc.name}</h2>
+        <p class="status">{`${doc.videos.length} ${doc.videos.length === 1 ? 'video' : 'videos'} · ${totalDone}/${totalCards} cards done`}</p>
+      </div>
+      {!doc.videos[0]?.group && <h3 class="label">Videos <span class="count">{doc.videos.length}</span></h3>}
       {doc.videos.map((v, idx) => {
         const prevGroup = idx > 0 ? doc.videos[idx - 1].group ?? null : null;
         const showGroup = !!v.group && v.group !== prevGroup;
@@ -35,8 +41,14 @@ export function VideoList({ repo, clientId, scriptId, go, onError }: Props) {
           {showGroup && <h3 class="group-head">{v.group}</h3>}
           <div class="script-row">
           <button class="list-item" onClick={() => go(`#/c/${clientId}/s/${scriptId}/v/${v.id}`)}>
-            {v.title}
+            <span class="row">
+              <span class={`dot${done === 0 ? '' : done === v.sections.length ? ' full' : ' part'}`} aria-hidden="true" />
+              <span>{v.title}</span>
+            </span>
             <small>{done}/{v.sections.length} done{locs ? ` · ${locs}` : ''}{shots.length ? ` · B-roll ${shotsDone}/${shots.length}` : ''}</small>
+            <span class={`progress${v.sections.length && done === v.sections.length ? ' full' : ''}`} aria-hidden="true">
+              <i style={{ width: `${v.sections.length ? (100 * done) / v.sections.length : 0}%` }} />
+            </span>
           </button>
           {idx > 0 && <button class="merge-btn" aria-label={`Merge ${v.title} into the video above`} onClick={() => merge(v.id)}>↑ Merge</button>}
           </div>

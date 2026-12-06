@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { readFileBytes } from '../docx/readFile';
 import { fetchGoogleDoc, GDocError, parseDocLink } from '../gdocs/gdocs';
@@ -8,6 +9,8 @@ import { basicImport, smartImport } from '../import/smartImport';
 import type { Repo } from '../data/types';
 
 interface Props {
+  /** Shown on the same row as the + button (e.g. the list's label). */
+  heading?: ComponentChildren;
   repo: Repo;
   clientId: string;
   /** When present, "+" offers "From Google Docs link" as well as the file picker. */
@@ -21,7 +24,7 @@ interface Props {
 const FILE_ACCEPT = '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const AI_NOTICE = "Importing sends the document text to Google's Gemini service to read its structure. As we understand Google's terms, content sent on the free tier may be used by Google to improve its products.";
 
-export function AddScript({ repo, clientId, getDriveToken, classify, extractBroll }: Props) {
+export function AddScript({ repo, clientId, getDriveToken, classify, extractBroll, heading }: Props) {
   const [status, setStatus] = useState('');
   const [notes, setNotes] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
@@ -145,6 +148,7 @@ export function AddScript({ repo, clientId, getDriveToken, classify, extractBrol
 
   const statusLine = (
     <>
+      {heading}
       <span class="status">{status}</span>
       {notes.map((n) => <span class="status" key={n}>{n}</span>)}
     </>

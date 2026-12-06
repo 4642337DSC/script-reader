@@ -40,11 +40,13 @@ export function Shell({ repo, user, onSignOut, getDriveToken, classify, extractB
     : null;
 
   const topbar = (
-    <div class="topbar">
-      {backTo !== null ? <button onClick={() => go(backTo)}>← Back</button> : <span class="brand"><img src={`${import.meta.env.BASE_URL}upfilm-logo.png`} alt="UpFilm" /><strong>Script Reader</strong></span>}
+    <header class="appbar">
+      {backTo !== null
+        ? <button class="back" onClick={() => go(backTo)}>← Back</button>
+        : <span class="brand"><img src={`${import.meta.env.BASE_URL}upfilm-logo.png`} alt="UpFilm" /><strong>Script Reader</strong></span>}
       <SyncBadge repo={repo} />
-      <button onClick={onSignOut}>Sign out</button>
-    </div>
+      <button class="signout" onClick={onSignOut}>Sign out</button>
+    </header>
   );
   const noticeBar = notice ? (
     <div class="toast" role="alert">
@@ -59,14 +61,23 @@ export function Shell({ repo, user, onSignOut, getDriveToken, classify, extractB
   else if (route.name === 'clients') {
     body = (
       <>
+        <h1 class="hello">{`Hi${user.name ? `, ${user.name.split(' ')[0]}` : ''}`}</h1>
         <p class="status">{user.email}</p>
         {clients.length === 0 && (
           <p>You don't have access to any clients yet. Ask the admin to add your email ({user.email}).</p>
         )}
-        {admin && <button class="list-item" onClick={() => go('#/admin')}>Admin</button>}
+        {clients.length > 0 && <h2 class="label">Clients <span class="count">{clients.length}</span></h2>}
         {clients.map((c) => (
-          <button class="list-item" key={c.id} onClick={() => go(`#/c/${c.id}`)}>{c.name}</button>
+          <button class="list-item" key={c.id} onClick={() => go(`#/c/${c.id}`)}>
+            <span class="row"><span>{c.name}</span></span>
+          </button>
         ))}
+        {admin && (
+          <button class="list-item quiet" onClick={() => go('#/admin')}>
+            <span class="row"><span>Admin</span></span>
+            <small>Clients and who can open them</small>
+          </button>
+        )}
       </>
     );
   } else if (route.name === 'admin') {

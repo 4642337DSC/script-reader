@@ -10,7 +10,7 @@ export function OrphansView({ repo, clientId, scriptId, onError }: Props) {
   if (data === null) return <p>This script was deleted.</p>;
   const { doc } = data;
   return (
-    <>
+    <div class="orphans">
       <h2>No longer in script</h2>
       <p class="status">These paragraphs were removed when the file was updated.</p>
       {doc.orphans.length === 0 && <p>Nothing here.</p>}
@@ -24,6 +24,6 @@ export function OrphansView({ repo, clientId, scriptId, onError }: Props) {
           >Clear</button>
         </div>
       ))}
-    </>
+    </div>
   );
 }

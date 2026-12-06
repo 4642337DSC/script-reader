@@ -39,14 +39,17 @@ export function ScriptList({ repo, clientId, go, onError, isAdmin, getDriveToken
   const visible = scripts.filter((s) => !deleting[s.id]);
   return (
     <>
-      <AddScript repo={repo} clientId={clientId} getDriveToken={getDriveToken} classify={classify} extractBroll={extractBroll} />
+      <AddScript
+        repo={repo} clientId={clientId} getDriveToken={getDriveToken} classify={classify} extractBroll={extractBroll}
+        heading={visible.length > 0 ? <h2 class="label">Scripts <span class="count">{visible.length}</span></h2> : undefined}
+      />
       {Object.values(deleting).map((name) => <p class="status" key={name}>{`Deleting ${name}…`}</p>)}
       {failed && <p class="status inline-msg" role="status">{failed}</p>}
       {visible.length === 0 && Object.keys(deleting).length === 0 && <p>No scripts yet — tap + to add one.</p>}
       {visible.map((s) => (
         <div class="script-row" key={s.id}>
           <button class="list-item" onClick={() => go(`#/c/${clientId}/s/${s.id}`)}>
-            {s.name}
+            <span class="row"><span>{s.name}</span></span>
             <small>{s.videoCount} {s.videoCount === 1 ? 'video' : 'videos'}</small>
           </button>
           {isAdmin && (

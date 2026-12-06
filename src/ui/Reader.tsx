@@ -53,6 +53,7 @@ export function Reader({
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [uncheckedOnly, setUncheckedOnly] = useState(false);
+  const doneCount = video.sections.filter((s) => s.done).length;
   const [cur, setCur] = useState(0);
   const visible = video.sections
     .map((s, i) => ({ s, no: i + 1, idx: i }))
@@ -81,6 +82,10 @@ export function Reader({
           <h1>{video.title}</h1>
         )}
         {onEditTitle && !editingTitle && <button class="edit-title" aria-label="Edit title" onClick={onEditTitle}>✎</button>}
+        <div class="reader-meta">
+          <span><b>{doneCount}</b>{`/${n} done`}</span>
+          <span class={`progress${n && doneCount === n ? ' full' : ''}`} aria-hidden="true"><i style={{ width: `${n ? (100 * doneCount) / n : 0}%` }} /></span>
+        </div>
       </header>
       {uncheckedOnly && (
         <p class="status filter-note" role="status">
