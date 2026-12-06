@@ -36,6 +36,7 @@ function toVideoRow(id: string, d: DocumentData): VideoRow | null {
   return {
     id, title: d.title, group: d.group ?? null, notes: d.notes ?? '',
     originalTitle: d.originalTitle ?? d.title, originalNotes: d.originalNotes ?? '', order: d.order,
+    ...(d.sentencesSplit === true ? { sentencesSplit: true } : {}),
   };
 }
 /** Same ghost rule for B-roll documents. */

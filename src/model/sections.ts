@@ -49,7 +49,8 @@ export function mergeWithPrevious(video: Video, sectionId: string, now: number):
   };
   const sections = [...video.sections];
   sections.splice(i - 1, 2, merged);
-  return { ...video, sections };
+  // joined on purpose: never let the split-on-open pass pull these apart again
+  return { ...video, sections, sentencesSplit: true };
 }
 
 export function setLocation(video: Video, sectionId: string, location: string | null, now: number): Video {

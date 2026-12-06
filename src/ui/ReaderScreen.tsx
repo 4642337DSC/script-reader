@@ -60,11 +60,14 @@ export function ReaderScreen({
   }, [initial]);
   // older imports have one card per paragraph: split the untouched ones into sentences when the video is opened
   useEffect(() => {
+    // runs once per video: afterwards the cards are whatever the user made of them (e.g. joined paragraphs)
+    if (initial.sentencesSplit) return;
     const split = splitUntouchedSentences(initial, now());
     if (split === initial) return;
-    lastCommitted.current = fingerprint(split);
-    setVideo(split);
-    onChange(split, initialRecents);
+    const next: Video = { ...split, sentencesSplit: true };
+    lastCommitted.current = fingerprint(next);
+    setVideo(next);
+    onChange(next, initialRecents);
   }, [initial.id]);
   const [recents, setRecents] = useState(initialRecents);
   useEffect(() => { setRecents(initialRecents); }, [initialRecents]);
@@ -92,8 +95,10 @@ export function ReaderScreen({
   };
 
   const undo = () => {
-    const prev = history[history.length - 1];
-    if (!prev) return;
+    const earlier = history[history.length - 1];
+    if (!earlier) return;
+    // undoing a join must not bring back the split-on-open pass
+    const prev = video.sentencesSplit && !earlier.sentencesSplit ? { ...earlier, sentencesSplit: true } : earlier;
     setHistory(history.slice(0, -1));
     lastCommitted.current = fingerprint(prev);
     setVideo(prev);

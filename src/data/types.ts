@@ -12,7 +12,7 @@ export interface BrollRow {
 }
 export interface VideoRow {
   id: string; title: string; group: string | null; notes: string;
-  originalTitle: string; originalNotes: string; order: number;
+  originalTitle: string; originalNotes: string; order: number; sentencesSplit?: boolean;
 }
 export interface ScriptSummary { id: string; name: string; videoCount: number; updatedAt: number }
 export interface ScriptData {

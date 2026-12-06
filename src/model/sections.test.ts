@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { buildVideos, splitSection, mergeWithPrevious, setLocation, toggleDone } from './sections';
+import type { Section, Video } from '../model/types';
 
 const mk = () => buildVideos([{ title: 'T', paragraphs: ['alpha beta gamma delta', 'second one'] }], 1)[0];
 
@@ -66,5 +67,23 @@ describe('sections', () => {
     const r = toggleDone(v, v.sections[0].id, 9);
     expect(r.sections[0]).toMatchObject({ done: true, updatedAt: 9 });
     expect(toggleDone(r, v.sections[0].id, 10).sections[0].done).toBe(false);
+  });
+});
+
+describe('joined cards stay joined when the video is reopened', () => {
+  const sec = (id: string, text: string, originalText: string): Section => ({ id, text, location: null, done: false, updatedAt: 1, originalText });
+  const vid = (sections: Section[]): Video => ({ id: 'v', title: 'T', sections });
+
+  test('two one-sentence paragraphs joined by the user are not split again', () => {
+    const joined = mergeWithPrevious(vid([sec('a', 'Prima frază.', 'Prima frază.'), sec('b', 'A doua frază.', 'A doua frază.')]), 'b', 5);
+    expect(joined.sentencesSplit).toBe(true);
+    expect(joined.sections.length).toBe(1);
+  });
+
+  test('re-joining the pieces of one paragraph keeps them joined once the video is marked', () => {
+    const P = 'Una. Doua.';
+    const joined = mergeWithPrevious(vid([sec('a', 'Una.', P), sec('b', 'Doua.', P)]), 'b', 5);
+    expect(joined.sections.map((s) => s.text)).toEqual(['Una. Doua.']);
+    expect(joined.sentencesSplit).toBe(true);
   });
 });

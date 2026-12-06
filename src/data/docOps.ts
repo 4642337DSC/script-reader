@@ -71,6 +71,7 @@ export function flattenDoc(
     videos: doc.videos.map((v): VideoRow => ({
       id: v.id, title: v.title, group: v.group ?? null, notes: v.notes ?? '',
       originalTitle: v.originalTitle ?? v.title, originalNotes: v.originalNotes ?? '', order: videoOrders[v.id],
+      ...(v.sentencesSplit ? { sentencesSplit: true } : {}),
     })),
     rows: [...doc.videos.flatMap((v) => v.sections.map((s) => row(s, v.id))), ...doc.orphans.map((s) => row(s, null))],
     broll: doc.videos.flatMap((v) => (v.broll ?? []).map((b): BrollRow => ({
@@ -94,6 +95,7 @@ export function assembleDoc(id: string, name: string, videos: VideoRow[], rows: 
   });
   const vids: Video[] = sortedVideos.map((v) => ({
     id: v.id, title: v.title, group: v.group, notes: v.notes, originalTitle: v.originalTitle, originalNotes: v.originalNotes,
+    ...(v.sentencesSplit ? { sentencesSplit: true } : {}),
     sections: sorted.filter((r) => !r.orphaned && r.videoId === v.id).map(toSection),
     ...(sortedBroll.some((b) => b.videoId === v.id) ? { broll: sortedBroll.filter((b) => b.videoId === v.id).map(toItem) } : {}),
   }));
@@ -155,7 +157,7 @@ export function diffBroll(before: BrollRow[], after: BrollRow[]) {
   return { sets, updates, deletes };
 }
 
-const VIDEO_FIELDS = ['title', 'group', 'notes', 'originalTitle', 'originalNotes', 'order'] as const;
+const VIDEO_FIELDS = ['title', 'group', 'notes', 'originalTitle', 'originalNotes', 'order', 'sentencesSplit'] as const;
 
 export function diffVideos(before: VideoRow[], after: VideoRow[]) {
   const old = new Map(before.map((v) => [v.id, v]));
@@ -167,7 +169,7 @@ export function diffVideos(before: VideoRow[], after: VideoRow[]) {
     const o = old.get(v.id);
     if (!o) { sets.push(v); continue; }
     const patch: Record<string, unknown> = {};
-    for (const f of VIDEO_FIELDS) if (o[f] !== v[f]) patch[f] = v[f];
+    for (const f of VIDEO_FIELDS) if ((o[f] ?? (f === 'sentencesSplit' ? false : undefined)) !== (v[f] ?? (f === 'sentencesSplit' ? false : undefined))) patch[f] = v[f] ?? false;
     if (Object.keys(patch).length) updates.push({ id: v.id, patch: patch as VideoPatch });
   }
   const deletes = before.filter((v) => !seen.has(v.id)).map((v) => v.id);
