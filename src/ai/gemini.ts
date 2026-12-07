@@ -2,7 +2,7 @@ import type { FirebaseApp } from 'firebase/app';
 import { getAI, getGenerativeModel, GoogleAIBackend, Schema } from 'firebase/ai';
 import { AiUnavailable, buildClassifyRequest, validateLabels, type Classifier } from './classify';
 import { buildBrollRequest, validateShots, type Broller } from './broll';
-import { GEMINI_MODEL } from './geminiConfig';
+import { GEMINI_FALLBACK_MODEL, GEMINI_MODEL } from './geminiConfig';
 
 export const MAX_PARAGRAPHS = 400;
 export const MAX_CHARS = 60_000;
@@ -102,14 +102,33 @@ export function toSchema(s: JsonSchema): Schema {
   }
 }
 
+/** Overload and server-side errors are worth a second model; setup problems (403, bad key, wrong model) are not. */
+function isOverload(e: unknown): boolean {
+  const status = statusOf(e) ?? (Number(/\[(\d{3})\s*\]/.exec(e instanceof Error ? e.message : '')?.[1]) || undefined);
+  if (status !== undefined) return status === 429 || status >= 500;
+  return mapError(e).reason === 'quota' || /overloaded|unavailable/i.test(e instanceof Error ? e.message : '');
+}
+
+/** Runs `run` with each model in turn, moving to the next only when the previous one was overloaded. */
+export async function generateWithFallback(models: string[], run: (model: string) => Promise<string>): Promise<string> {
+  let last: unknown;
+  for (const m of models) {
+    try { return await run(m); } catch (e) {
+      last = e;
+      if (!isOverload(e)) throw e;
+    }
+  }
+  throw last;
+}
+
 /** Real generation through Firebase AI Logic (Gemini Developer API); no API key lives in this app. */
 export function createFirebaseGenerate(app: FirebaseApp): Generate {
   const ai = getAI(app, { backend: new GoogleAIBackend() });
-  return async (prompt, schema) => {
+  return (prompt, schema) => generateWithFallback([GEMINI_MODEL, GEMINI_FALLBACK_MODEL], async (name) => {
     const model = getGenerativeModel(ai, {
-      model: GEMINI_MODEL,
+      model: name,
       generationConfig: { responseMimeType: 'application/json', responseSchema: toSchema(schema as JsonSchema), temperature: 0 },
     });
     return (await model.generateContent(prompt)).response.text();
-  };
+  });
 }

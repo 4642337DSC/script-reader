@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { createGeminiClassifier, MAX_CHARS, MAX_PARAGRAPHS } from './gemini';
+import { createGeminiClassifier, generateWithFallback, MAX_CHARS, MAX_PARAGRAPHS } from './gemini';
 import { AiUnavailable, type AiLabel } from './classify';
 import { fixtureLabels, fixtureParagraphs } from './fixtures';
 
@@ -87,5 +87,39 @@ describe('toSchema', () => {
     const json = JSON.stringify(toSchema(buildBrollRequest([]).schema as never));
     expect(json).toContain('shots');
     expect(json).toContain('"array"');
+  });
+});
+
+describe('generateWithFallback', () => {
+  const overloaded = () => Object.assign(new Error('[429 ] Gemini Developer API is overloaded. Please try again later.'), { customErrorData: { status: 429 } });
+
+  test('uses the first model when it works', async () => {
+    const run = vi.fn().mockResolvedValue('A');
+    expect(await generateWithFallback(['main', 'lite'], run)).toBe('A');
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledWith('main');
+  });
+
+  test('moves to the next model when the first is overloaded (429)', async () => {
+    const run = vi.fn().mockImplementation(async (m: string) => { if (m === 'main') throw overloaded(); return 'B'; });
+    expect(await generateWithFallback(['main', 'lite'], run)).toBe('B');
+    expect(run.mock.calls.map((c) => c[0])).toEqual(['main', 'lite']);
+  });
+
+  test('moves on for a 503 as well', async () => {
+    const run = vi.fn().mockImplementation(async (m: string) => { if (m === 'main') throw Object.assign(new Error('[503 ] unavailable'), { customErrorData: { status: 503 } }); return 'C'; });
+    expect(await generateWithFallback(['main', 'lite'], run)).toBe('C');
+  });
+
+  test('does not hide setup problems: a 403 is thrown straight away', async () => {
+    const run = vi.fn().mockRejectedValue(Object.assign(new Error('[403 ] API key not valid'), { customErrorData: { status: 403 } }));
+    await expect(generateWithFallback(['main', 'lite'], run)).rejects.toThrow('API key not valid');
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  test('when every model is overloaded the last error is thrown', async () => {
+    const run = vi.fn().mockRejectedValue(overloaded());
+    await expect(generateWithFallback(['main', 'lite'], run)).rejects.toThrow(/overloaded/);
+    expect(run).toHaveBeenCalledTimes(2);
   });
 });
